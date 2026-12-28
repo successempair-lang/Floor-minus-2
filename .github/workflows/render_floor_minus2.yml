@@ -1,4 +1,4 @@
-name: Render Floor -2 (4 Parts 480p C++ SVG)
+name: Render Floor -2 (4 Parts 1080p Zelva 2D Engine)
 
 on:
   workflow_dispatch:
@@ -15,23 +15,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install C++, librsvg, Cairo, and FFmpeg
+      - name: Install Python deps, Liberation fonts, and FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y g++ pkg-config libcairo2-dev librsvg2-dev ffmpeg
+          sudo apt-get install -y ffmpeg fonts-liberation python3-pip
+          pip install pillow numpy
 
-      - name: Compile C++20 SVG Horror Engine
+      - name: Render Part ${{ matrix.part }} (1080p Zelva 2D MP4 + VO + SFX)
         run: |
-          g++ -O3 -std=c++20 src/horror_engine.cpp -o horror_engine $(pkg-config --cflags --libs librsvg-2.0 cairo)
+          python3 src/zelva_render.py ${{ matrix.part }}
 
-      - name: Render Part ${{ matrix.part }} (480p MP4 + VO + SFX)
-        run: |
-          mkdir -p output
-          ./horror_engine ${{ matrix.part }} audio/floor_minus2_part${{ matrix.part }}_vo.wav output/floor_minus2_part${{ matrix.part }}_480p.mp4
-
-      - name: Upload Part ${{ matrix.part }} MP4 Artifact
+      - name: Upload Part ${{ matrix.part }} 1080p MP4 Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: floor-minus2-part-${{ matrix.part }}-480p
-          path: output/floor_minus2_part${{ matrix.part }}_480p.mp4
+          name: floor-minus2-part-${{ matrix.part }}-zelva-1080p
+          path: output/floor_minus2_part${{ matrix.part }}_zelva_1080p.mp4
           retention-days: 7
